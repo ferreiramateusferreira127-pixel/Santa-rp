@@ -186,6 +186,12 @@ document.querySelector<HTMLButtonElement>("#play")!.addEventListener("click", ()
 
 let moveX = 0;
 let moveY = 0;
+let running = false;
+let driving = false;
+let throttle = 0;
+let braking = 0;
+let carSpeed = 0;
+let cameraClose = false;
 let verticalSpeed = 0;
 let grounded = true;
 const joystick = document.querySelector<HTMLElement>("#joystick")!;
@@ -243,9 +249,9 @@ enterButton.addEventListener("click", () => {
 const cameraButton = document.querySelector<HTMLButtonElement>("#camera-btn")!;
 cameraButton.addEventListener("click", () => {
   cameraClose = !cameraClose;
-  camera.lowerRadiusLimit = cameraClose ? 3.2 : MIN_ZOOM;
-  camera.upperRadiusLimit = cameraClose ? 5.5 : MAX_ZOOM;
-  zoomRadius = cameraClose ? 4.2 : 7.5;
+  camera.lowerRadiusLimit = cameraClose ? 3.2 : 5;
+  camera.upperRadiusLimit = cameraClose ? 5.5 : 10;
+  camera.radius = cameraClose ? 4.2 : 7.5;
 });
 function holdButton(id: string, set: (v:number)=>void) {
   const el = document.getElementById(id)!;
@@ -278,19 +284,32 @@ scene.onBeforeRenderObservable.add(() => {
     direction.addInPlace(forward.scale(moveY));
     direction.addInPlace(right.scale(moveX));
     if (direction.lengthSquared() > 1) direction.normalize();
-    if (direction.lengthSquared() > 0.001) {
+    if (!driving && direction.lengthSquared() > 0.001) {
       player.rotation.y = Math.atan2(direction.x, direction.z);
       player.moveWithCollisions(direction.scale(speed * dt));
     }
+    if (driving) {
+      carSpeed += (throttle * 8 - braking * 11) * dt;
+      carSpeed *= Math.pow(0.985, dt * 60);
+      carSpeed = Math.max(-5, Math.min(13, carSpeed));
+      car.rotation.y += moveX * Math.min(1, Math.abs(carSpeed) / 4) * 1.8 * dt * (carSpeed < 0 ? -1 : 1);
+      car.position.x += Math.sin(car.rotation.y) * carSpeed * dt;
+      car.position.z += Math.cos(car.rotation.y) * carSpeed * dt;
+      car.position.x = Math.max(-35, Math.min(35, car.position.x));
+      car.position.z = Math.max(-42, Math.min(42, car.position.z));
+      wheels.forEach(w => w.rotation.x += carSpeed * dt * 1.5);
+    }
     verticalSpeed += gravity * dt;
-    player.moveWithCollisions(new Vector3(0, verticalSpeed * dt, 0));
-    if (player.position.y <= 0.92) {
+    if (!driving) player.moveWithCollisions(new Vector3(0, verticalSpeed * dt, 0));
+    if (!driving && player.position.y <= 0.92) {
       player.position.y = 0.92;
       verticalSpeed = 0;
       grounded = true;
     }
-    player.position.x = Math.max(-35, Math.min(35, player.position.x));
-    player.position.z = Math.max(-42, Math.min(42, player.position.z));
+    if (!driving) {
+      player.position.x = Math.max(-35, Math.min(35, player.position.x));
+      player.position.z = Math.max(-42, Math.min(42, player.position.z));
+    }
   }
 });
 
