@@ -236,10 +236,14 @@ scene.onBeforeRenderObservable.add(() => {
   const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
   if (!hud.hidden) {
     const speed = 5.2;
-    // Direções relativas à câmera: "frente" é para onde ela está olhando.
-    const angle = camera.alpha;
-    forward.set(-Math.cos(angle), 0, -Math.sin(angle));
-    right.set(-Math.sin(angle), 0, Math.cos(angle));
+    // Usa os eixos reais da câmera: o movimento acompanha exatamente
+    // para onde a câmera olha, mesmo depois de girá-la pelo toque.
+    camera.getDirectionToRef(Vector3.Forward(), forward);
+    forward.y = 0;
+    if (forward.lengthSquared() > 0.0001) forward.normalize();
+    camera.getDirectionToRef(Vector3.Right(), right);
+    right.y = 0;
+    if (right.lengthSquared() > 0.0001) right.normalize();
     direction.set(0, 0, 0);
     direction.addInPlace(forward.scale(moveY));
     direction.addInPlace(right.scale(moveX));
