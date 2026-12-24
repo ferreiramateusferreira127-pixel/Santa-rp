@@ -135,19 +135,14 @@ for (let i = 0; i < 3; i++) {
   bay.position.set(-24 + i * 6, 0.08, -22); bay.material = whiteMat;
 }
 
-const player = new Mesh("player", scene);
-const body = MeshBuilder.CreateCapsule("player-body", { radius: 0.42, height: 1.8, subdivisions: 4 }, scene);
-body.parent = player;
-body.position.y = 0.9;
-body.material = material("player-clothes", new Color3(0.12, 0.20, 0.27));
-body.checkCollisions = true;
-const head = MeshBuilder.CreateSphere("player-head", { diameter: 0.58, segments: 12 }, scene);
-head.parent = player; head.position.y = 1.95;
-head.material = material("player-skin", new Color3(0.68, 0.49, 0.36));
-player.position.set(0, 0.05, 5);
+const player = MeshBuilder.CreateCapsule("player-character", { radius: 0.42, height: 1.8, subdivisions: 4 }, scene);
+player.material = material("player-clothes", new Color3(0.12, 0.20, 0.27));
+player.position.set(0, 0.92, 5);
 player.ellipsoid = new Vector3(0.42, 0.9, 0.42);
-player.ellipsoidOffset = new Vector3(0, 0.9, 0);
 player.checkCollisions = true;
+const head = MeshBuilder.CreateSphere("player-head", { diameter: 0.58, segments: 12 }, scene);
+head.parent = player; head.position.y = 0.98;
+head.material = material("player-skin", new Color3(0.68, 0.49, 0.36));
 camera.lockedTarget = player;
 
 const welcome = document.querySelector<HTMLElement>("#welcome")!;
@@ -220,8 +215,8 @@ scene.onBeforeRenderObservable.add(() => {
     }
     verticalSpeed += gravity * dt;
     player.moveWithCollisions(new Vector3(0, verticalSpeed * dt, 0));
-    if (player.position.y <= 0.05) {
-      player.position.y = 0.05;
+    if (player.position.y <= 0.92) {
+      player.position.y = 0.92;
       verticalSpeed = 0;
       grounded = true;
     }
