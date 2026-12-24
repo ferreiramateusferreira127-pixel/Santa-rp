@@ -21,7 +21,15 @@ root.innerHTML = `
       <div class="location">📍 Centro • Santa RP</div>
       <div class="hint" id="hint">Use o controle para caminhar</div>
       <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
+      
       <button class="jump" id="jump" type="button">PULAR</button>
+      <button class="run" id="run" type="button">CORRER</button>
+      <button class="camera-btn" id="camera-btn" type="button">CÂMERA</button>
+      <button class="vehicle-enter" id="vehicle-enter" type="button">ENTRAR NO CARRO</button>
+      <div class="vehicle-controls" id="vehicle-controls" hidden>
+        <button class="accelerate" id="accelerate" type="button">ACELERAR</button>
+        <button class="brake" id="brake" type="button">FREIO / RÉ</button>
+      </div>
     </div>
     <div class="footer">PROTÓTIPO DE DESENVOLVIMENTO • SANTA RP</div>
   </main>
@@ -44,6 +52,15 @@ style.textContent = `
   .joystick:before{content:"";position:absolute;width:76px;height:76px;border-radius:50%;border:1px solid #ffffff35;box-shadow:inset 0 0 14px #0005;pointer-events:none}
   .stick{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#f4f5f2,#aeb8b7);border:2px solid #ffffffd9;box-shadow:0 4px 12px #0009,inset 0 -4px 8px #52605f55;pointer-events:none;will-change:transform}
   .jump{position:absolute;right:24px;bottom:calc(48px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;background:#d5a43d;color:#17130a;border:3px solid #fff8;font-size:12px}
+
+  .run,.camera-btn,.vehicle-enter,.accelerate,.brake{position:absolute;border:2px solid #ffffffbb;color:#fff;background:#18231fdc;border-radius:14px;padding:12px 14px;font-size:10px;box-shadow:0 5px 16px #0008;touch-action:none}
+  .run{left:28px;bottom:calc(170px + env(safe-area-inset-bottom))}
+  .camera-btn{right:22px;top:128px}
+  .vehicle-enter{right:22px;bottom:calc(140px + env(safe-area-inset-bottom));}
+  .vehicle-controls[hidden]{display:none}
+  .accelerate{right:24px;bottom:calc(45px + env(safe-area-inset-bottom));width:88px;height:72px;background:#247b49}
+  .brake{right:122px;bottom:calc(45px + env(safe-area-inset-bottom));width:88px;height:72px;background:#9b3c32}
+  .run.active{background:#d5a43d;color:#17130a}
   .footer{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#ffffff75;font-size:8px;letter-spacing:1.5px;pointer-events:none}
   @media(min-width:700px){.joystick{left:42px;bottom:42px;width:140px;height:140px}.jump{right:42px;bottom:58px}.location,.hint{top:86px}}
 `;
@@ -136,6 +153,19 @@ for (let i = 0; i < 3; i++) {
   bay.position.set(-24 + i * 6, 0.08, -22); bay.material = whiteMat;
 }
 
+
+const carMat = material("car-paint", new Color3(0.72, 0.12, 0.09));
+const tireMat = material("car-tires", new Color3(0.045, 0.05, 0.055));
+const glassMat = material("car-glass", new Color3(0.12, 0.24, 0.29));
+const car = MeshBuilder.CreateBox("santa-car-body", {width:2.05,height:0.62,depth:4.1}, scene);
+car.position.set(4,0.55,10); car.material = carMat; car.isVisible = false;
+const cabin = MeshBuilder.CreateBox("santa-car-cabin", {width:1.65,height:0.72,depth:2.05}, scene);
+cabin.parent = car; cabin.position.set(0,0.62,-0.15); cabin.material = glassMat; cabin.isVisible = false;
+const wheels: Mesh[] = [];
+for (const x of [-1.02,1.02]) for (const z of [-1.3,1.3]) {
+  const wheel = MeshBuilder.CreateCylinder("car-wheel",{diameter:0.72,height:0.24,tessellation:16},scene);
+  wheel.parent = car; wheel.position.set(x,-0.12,z); wheel.rotation.z = Math.PI/2; wheel.material = tireMat; wheel.isVisible = false; wheels.push(wheel);
+}
 const player = MeshBuilder.CreateCapsule("player-character", { radius: 0.42, height: 1.8, subdivisions: 4 }, scene);
 player.material = material("player-clothes", new Color3(0.12, 0.20, 0.27));
 player.position.set(0, 0.92, 5);
@@ -189,6 +219,44 @@ function releaseJoystick(event: PointerEvent) {
 joystick.addEventListener("pointerup", releaseJoystick);
 joystick.addEventListener("pointercancel", releaseJoystick);
 
+
+const runButton = document.querySelector<HTMLButtonElement>("#run")!;
+runButton.addEventListener("pointerdown", e => { e.preventDefault(); running = !running; runButton.classList.toggle("active", running); });
+const enterButton = document.querySelector<HTMLButtonElement>("#vehicle-enter")!;
+const vehicleControls = document.querySelector<HTMLElement>("#vehicle-controls")!;
+enterButton.addEventListener("click", () => {
+  if (!driving) {
+    const distance = Vector3.Distance(player.position, car.position);
+    if (distance > 7) { document.querySelector("#hint")!.textContent = "Chegue perto do carro para entrar"; return; }
+    driving = true; player.isVisible = false; head.isVisible = false;
+    camera.lockedTarget = car; vehicleControls.hidden = false; runButton.hidden = true;
+    document.querySelector("#hint")!.textContent = "Use o joystick para virar e os pedais para dirigir";
+    enterButton.textContent = "SAIR DO CARRO";
+  } else {
+    driving = false; player.position.x = car.position.x + 2.4; player.position.z = car.position.z;
+    player.isVisible = true; head.isVisible = true; camera.lockedTarget = player;
+    vehicleControls.hidden = true; runButton.hidden = false; throttle = 0; braking = 0; carSpeed = 0;
+    document.querySelector("#hint")!.textContent = "Use o controle para caminhar";
+    enterButton.textContent = "ENTRAR NO CARRO";
+  }
+});
+const cameraButton = document.querySelector<HTMLButtonElement>("#camera-btn")!;
+cameraButton.addEventListener("click", () => {
+  cameraClose = !cameraClose;
+  camera.lowerRadiusLimit = cameraClose ? 3.2 : MIN_ZOOM;
+  camera.upperRadiusLimit = cameraClose ? 5.5 : MAX_ZOOM;
+  zoomRadius = cameraClose ? 4.2 : 7.5;
+});
+function holdButton(id: string, set: (v:number)=>void) {
+  const el = document.getElementById(id)!;
+  const on = (e: Event) => { e.preventDefault(); set(1); };
+  const off = () => set(0);
+  el.addEventListener("pointerdown", on); el.addEventListener("pointerup", off);
+  el.addEventListener("pointercancel", off); el.addEventListener("pointerleave", off);
+}
+holdButton("accelerate", v => throttle = v);
+holdButton("brake", v => braking = v);
+
 document.querySelector<HTMLButtonElement>("#jump")!.addEventListener("pointerdown", event => {
   event.preventDefault();
   if (grounded && !welcome.isConnected) { /* gameplay remains active after entering */ }
@@ -202,7 +270,7 @@ const gravity = -13;
 scene.onBeforeRenderObservable.add(() => {
   const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
   if (!hud.hidden) {
-    const speed = 5.2;
+    const speed = running ? 8.0 : 5.2;
     const angle = camera.alpha;
     forward.set(Math.cos(angle), 0, -Math.sin(angle));
     right.set(-Math.sin(angle), 0, -Math.cos(angle));
