@@ -1,6 +1,6 @@
 import {
   Engine, Scene, ArcRotateCamera, HemisphericLight, DirectionalLight,
-  Vector3, MeshBuilder, StandardMaterial, Color3, Color4, Mesh
+  Vector3, MeshBuilder, StandardMaterial, Color3, Color4, Mesh, Ray
 } from "@babylonjs/core";
 import "@babylonjs/loaders";
 
@@ -56,8 +56,14 @@ scene.clearColor = new Color4(0.55, 0.72, 0.79, 1);
 scene.collisionsEnabled = true;
 
 const camera = new ArcRotateCamera("third-person-camera", -Math.PI / 2, 1.12, 8, new Vector3(0, 1.4, 0), scene);
-camera.lowerRadiusLimit = 5;
-camera.upperRadiusLimit = 10;
+// O jogador escolhe o zoom entre 5 e 10. A câmera só chega mais perto para não atravessar prédios.
+const MIN_ZOOM = 5;
+const MAX_ZOOM = 10;
+const CAMERA_MIN_DISTANCE = 0.2;
+const CAMERA_WALL_MARGIN = 0.25;
+camera.lowerRadiusLimit = CAMERA_MIN_DISTANCE;
+camera.upperRadiusLimit = MAX_ZOOM;
+camera.minZ = 0.1;
 camera.lowerBetaLimit = 0.75;
 camera.upperBetaLimit = 1.35;
 camera.panningSensibility = 0;
@@ -100,6 +106,7 @@ const sidewalkL = MeshBuilder.CreateBox("left-sidewalk", { width: 3, height: 0.1
 sidewalkL.position.set(-9.5, 0.09, 0); sidewalkL.material = sidewalkMat; sidewalkL.checkCollisions = true;
 const sidewalkR = sidewalkL.clone("right-sidewalk")!;
 sidewalkR.position.x = 9.5;
+sidewalkR.checkCollisions = true;
 for (let z = -40; z <= 40; z += 10) {
   const stripe = MeshBuilder.CreateBox("lane-marking", { width: 0.18, height: 0.035, depth: 4 }, scene);
   stripe.position.set(0, 0.055, z); stripe.material = whiteMat;
@@ -110,8 +117,10 @@ function makeBuilding(name: string, x: number, z: number, w: number, h: number, 
   body.position.set(x, h / 2 + 0.18, z);
   body.material = color;
   body.checkCollisions = true;
+  body.metadata = { blocksCamera: true };
   const roof = MeshBuilder.CreateBox(name + "-roof", { width: w + 0.25, height: 0.3, depth: d + 0.25 }, scene);
   roof.position.set(x, h + 0.33, z); roof.material = roofMat; roof.checkCollisions = true;
+  roof.metadata = { blocksCamera: true };
   for (let floor = 0; floor < Math.max(1, Math.floor(h / 2.5)); floor++) {
     for (let side = -1; side <= 1; side += 2) {
       const window = MeshBuilder.CreateBox(name + "-window", { width: 0.85, height: 0.9, depth: 0.08 }, scene);
@@ -157,7 +166,10 @@ document.querySelector<HTMLButtonElement>("#play")!.addEventListener("click", ()
 let moveX = 0;
 let moveY = 0;
 let verticalSpeed = 0;
-let grounded = true;
+const FLOOR_Y = 0.92;
+// Tempo sem apoio. A tolerância evita que o pulo falhe em cantos e degraus.
+const GROUND_GRACE = 0.12;
+let airTime = 0;
 const joystick = document.querySelector<HTMLElement>("#joystick")!;
 const stick = document.querySelector<HTMLElement>("#stick")!;
 let joystickPointer: number | null = null;
@@ -191,21 +203,43 @@ joystick.addEventListener("pointercancel", releaseJoystick);
 
 document.querySelector<HTMLButtonElement>("#jump")!.addEventListener("pointerdown", event => {
   event.preventDefault();
-  if (grounded && !welcome.isConnected) { /* gameplay remains active after entering */ }
-  if (grounded && hud.hidden === false) { verticalSpeed = 5.2; grounded = false; }
+  if (!hud.hidden && airTime <= GROUND_GRACE) { verticalSpeed = 5.2; airTime = Infinity; }
 });
 
 const forward = new Vector3();
 const right = new Vector3();
 const direction = new Vector3();
 const gravity = -13;
+
+let zoomRadius = camera.radius;
+let appliedRadius = camera.radius;
+const cameraRay = new Ray(Vector3.Zero(), Vector3.Up(), 1);
+function keepCameraOutOfBuildings(dt: number) {
+  // A diferença desde o último quadro é o zoom feito pelo jogador.
+  zoomRadius = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomRadius + camera.radius - appliedRadius));
+  const sinBeta = Math.sin(camera.beta);
+  cameraRay.origin.copyFrom(player.position);
+  cameraRay.direction.set(Math.cos(camera.alpha) * sinBeta, Math.cos(camera.beta), Math.sin(camera.alpha) * sinBeta);
+  cameraRay.length = zoomRadius + CAMERA_WALL_MARGIN;
+  const hit = scene.pickWithRay(cameraRay, mesh => mesh.metadata?.blocksCamera === true);
+  const allowed = hit?.hit ? Math.max(CAMERA_MIN_DISTANCE, hit.distance - CAMERA_WALL_MARGIN) : zoomRadius;
+  // Aproxima na hora (para não ver através da parede) e se afasta suavemente.
+  appliedRadius = Math.min(allowed, appliedRadius + 8 * dt);
+  camera.radius = appliedRadius;
+  // Muito perto, o personagem fica transparente para não tampar a tela.
+  const visibility = appliedRadius < 1.5 ? 0.25 : 1;
+  player.visibility = visibility;
+  head.visibility = visibility;
+}
+
 scene.onBeforeRenderObservable.add(() => {
   const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
   if (!hud.hidden) {
     const speed = 5.2;
+    // Direções relativas à câmera: "frente" é para onde ela está olhando.
     const angle = camera.alpha;
-    forward.set(Math.cos(angle), 0, -Math.sin(angle));
-    right.set(-Math.sin(angle), 0, -Math.cos(angle));
+    forward.set(-Math.cos(angle), 0, -Math.sin(angle));
+    right.set(-Math.sin(angle), 0, Math.cos(angle));
     direction.set(0, 0, 0);
     direction.addInPlace(forward.scale(moveY));
     direction.addInPlace(right.scale(moveX));
@@ -215,15 +249,23 @@ scene.onBeforeRenderObservable.add(() => {
       player.moveWithCollisions(direction.scale(speed * dt));
     }
     verticalSpeed += gravity * dt;
-    player.moveWithCollisions(new Vector3(0, verticalSpeed * dt, 0));
-    if (player.position.y <= 0.92) {
-      player.position.y = 0.92;
+    const fall = verticalSpeed * dt;
+    const previousY = player.position.y;
+    player.moveWithCollisions(new Vector3(0, fall, 0));
+    // Se algo segurou a queda (chão, calçada etc.), o personagem está apoiado.
+    const blocked = fall < 0 && player.position.y > previousY + fall + 0.001;
+    const onFloor = player.position.y <= FLOOR_Y;
+    if (onFloor) player.position.y = FLOOR_Y;
+    if (verticalSpeed <= 0 && (blocked || onFloor)) {
       verticalSpeed = 0;
-      grounded = true;
+      airTime = 0;
+    } else {
+      airTime += dt;
     }
     player.position.x = Math.max(-35, Math.min(35, player.position.x));
     player.position.z = Math.max(-42, Math.min(42, player.position.z));
   }
+  keepCameraOutOfBuildings(dt);
 });
 
 engine.runRenderLoop(() => scene.render());
