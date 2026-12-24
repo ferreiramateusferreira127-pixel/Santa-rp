@@ -204,8 +204,8 @@ scene.onBeforeRenderObservable.add(() => {
   if (!hud.hidden) {
     const speed = 5.2;
     const angle = camera.alpha;
-    forward.set(-Math.sin(angle), 0, -Math.cos(angle));
-    right.set(Math.cos(angle), 0, -Math.sin(angle));
+    forward.set(Math.cos(angle), 0, -Math.sin(angle));
+    right.set(-Math.sin(angle), 0, -Math.cos(angle));
     direction.set(0, 0, 0);
     direction.addInPlace(forward.scale(moveY));
     direction.addInPlace(right.scale(moveX));
