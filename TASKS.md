@@ -2,12 +2,15 @@
 
 ## Agora: primeira versão jogável
 - [ ] Confirmar que `npm install` e `npm run build` passam.
-- [ ] Criar personagem provisório 3D com colisão.
-- [ ] Adicionar joystick virtual para movimentação.
-- [ ] Adicionar câmera terceira pessoa que acompanha e gira por toque.
-- [ ] Adicionar botão de pulo e corrida.
-- [ ] Criar uma pequena rua explorável.
-- [ ] Criar menu inicial e botão Jogar funcional.
+- [x] Criar protótipo inicial de rua/cidade em Babylon.js.
+- [x] Criar personagem provisório 3D com colisão básica.
+- [x] Adicionar joystick virtual para movimentação.
+- [x] Adicionar câmera terceira pessoa que acompanha o personagem e permite giro por toque.
+- [x] Adicionar botão de pulo.
+- [ ] Adicionar corrida e validar colisões em teste real no Android.
+- [x] Criar menu inicial e botão Jogar funcional.
+
+> Nota: os itens marcados foram implementados no código, mas ainda precisam passar por compilação e teste em aparelho antes de serem considerados concluídos.
 
 ## Primeira área da cidade
 - [ ] Construir a Estação Santa RP.
