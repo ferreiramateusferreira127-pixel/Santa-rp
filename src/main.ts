@@ -158,13 +158,13 @@ const carMat = material("car-paint", new Color3(0.72, 0.12, 0.09));
 const tireMat = material("car-tires", new Color3(0.045, 0.05, 0.055));
 const glassMat = material("car-glass", new Color3(0.12, 0.24, 0.29));
 const car = MeshBuilder.CreateBox("santa-car-body", {width:2.05,height:0.62,depth:4.1}, scene);
-car.position.set(4,0.55,10); car.material = carMat; car.isVisible = false;
+car.position.set(4,0.55,10); car.material = carMat; car.isVisible = true;
 const cabin = MeshBuilder.CreateBox("santa-car-cabin", {width:1.65,height:0.72,depth:2.05}, scene);
-cabin.parent = car; cabin.position.set(0,0.62,-0.15); cabin.material = glassMat; cabin.isVisible = false;
+cabin.parent = car; cabin.position.set(0,0.62,-0.15); cabin.material = glassMat; cabin.isVisible = true;
 const wheels: Mesh[] = [];
 for (const x of [-1.02,1.02]) for (const z of [-1.3,1.3]) {
   const wheel = MeshBuilder.CreateCylinder("car-wheel",{diameter:0.72,height:0.24,tessellation:16},scene);
-  wheel.parent = car; wheel.position.set(x,-0.12,z); wheel.rotation.z = Math.PI/2; wheel.material = tireMat; wheel.isVisible = false; wheels.push(wheel);
+  wheel.parent = car; wheel.position.set(x,-0.12,z); wheel.rotation.z = Math.PI/2; wheel.material = tireMat; wheel.isVisible = true; wheels.push(wheel);
 }
 const player = MeshBuilder.CreateCapsule("player-character", { radius: 0.42, height: 1.8, subdivisions: 4 }, scene);
 player.material = material("player-clothes", new Color3(0.12, 0.20, 0.27));
