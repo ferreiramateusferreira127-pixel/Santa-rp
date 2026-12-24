@@ -277,9 +277,12 @@ scene.onBeforeRenderObservable.add(() => {
   const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
   if (!hud.hidden) {
     const speed = running ? 8.0 : 5.2;
+    // Movimento a pé relativo à direção real da câmera.
+    // A frente do joystick sempre acompanha para onde a câmera olha;
+    // virar a câmera para a direita/esquerda não inverte o eixo horizontal.
     const angle = camera.alpha;
-    forward.set(Math.cos(angle), 0, -Math.sin(angle));
-    right.set(-Math.sin(angle), 0, -Math.cos(angle));
+    forward.set(-Math.cos(angle), 0, -Math.sin(angle));
+    right.set(-Math.sin(angle), 0, Math.cos(angle));
     direction.set(0, 0, 0);
     direction.addInPlace(forward.scale(moveY));
     direction.addInPlace(right.scale(moveX));
