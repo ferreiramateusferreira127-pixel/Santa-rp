@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<title>Games I.A</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--line:#203653;--muted:#9aacc4;--blue:#55b8ff;--cyan:#48e0d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#123052 0,transparent 45%),var(--bg);color:#eef5ff;font:15px system-ui, sans-serif;min-height:100vh}
+.app{max-width:850px;margin:auto;padding:16px;min-height:100vh;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;gap:12px;padding:12px 4px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#1679ca,#43ddcb);display:grid;place-items:center;color:#06101b;font-size:25px;font-weight:900}
+h1{font-size:20px;margin:0}.muted{color:var(--muted);font-size:12px}.status{margin-left:auto;border:1px solid #705c2d;background:#2b2415;color:#f5d58b;border-radius:20px;padding:7px 10px;font-size:11px}
+.panel{background:rgba(16,26,43,.96);border:1px solid var(--line);border-radius:18px;padding:18px}
+h2{font-size:18px;margin:0 0 8px}.intro{line-height:1.6;color:#c0cee0;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.agent,.action{background:#0c1727;border:1px solid var(--line);border-radius:13px;padding:13px;color:#eef5ff;text-align:left}
+.agent b,.action b{display:block;margin-bottom:5px;font-size:13px}.agent span,.action span{font-size:12px;color:var(--muted);line-height:1.4}
+.section-title{font-size:12px;color:#9eb5d2;text-transform:uppercase;letter-spacing:1px;margin:0 0 10px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.chat{display:flex;flex-direction:column;gap:9px;min-height:120px;max-height:34vh;overflow:auto}
+.msg{padding:12px 13px;border-radius:13px;background:#0c1727;border:1px solid var(--line);font-size:13px;line-height:1.5;max-width:92%;white-space:pre-wrap}.msg.user{align-self:flex-end;background:#123354}
+form{display:flex;gap:9px;margin-top:12px}input{min-width:0;flex:1;background:#080f1c;border:1px solid #2b405e;border-radius:12px;padding:13px;color:white;font:inherit}form button{border:0;border-radius:12px;padding:0 17px;background:linear-gradient(135deg,#238de0,#35cdbd);color:#06111c;font-weight:800}
+footer{text-align:center;color:#71849e;font-size:11px;padding:6px}
+@media(max-width:480px){.app{padding:10px}.panel{padding:14px}.grid{gap:8px}.agent,.action{padding:11px}.status{font-size:10px}.chat{max-height:30vh}}
+@media(max-width:350px){.grid,.actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">G</div><div><h1>Games I.A</h1><div class="muted">Central de desenvolvimento de jogos</div></div><span class="status">Demonstração</span></header>
+<section class="panel"><h2>Olá! Vamos desenvolver?</h2><p class="intro">A Games I.A reúne seis agentes especializados para ajudar a planejar, avaliar e acompanhar projetos de jogos. O primeiro projeto conectado será o Santa RP.</p></section>
+<section class="panel"><p class="section-title">Seus agentes</p><div class="grid">
+<div class="agent"><b>🏙️ City Builder</b><span>Planejamento de cidades, ruas e locais.</span></div>
+<div class="agent"><b>🧊 Avaliador 3D</b><span>Analisa formatos, materiais, tamanho e licença.</span></div>
+<div class="agent"><b>🔍 Inspetor</b><span>Revisa código, builds e listas de testes.</span></div>
+<div class="agent"><b>📋 Atualizações</b><span>Organiza o que entrou e saiu do projeto.</span></div>
+<div class="agent"><b>🔎 Pesquisador</b><span>Ajuda a estruturar pesquisas e referências.</span></div>
+<div class="agent"><b>📊 Relatórios</b><span>Prepara resumos e próximas etapas.</span></div>
+</div></section>
+<section class="panel"><p class="section-title">Projeto atual</p><h2>Santa RP</h2><p class="muted">Projeto piloto · Outros jogos poderão ser adicionados futuramente.</p></section>
+<section class="panel"><p class="section-title">Começar uma tarefa</p><div class="actions">
+<button class="action" data-prompt="Planeje a próxima área da cidade do Santa RP."><b>🏙️ Planejar cidade</b><span>Organizar uma nova área.</span></button>
+<button class="action" data-prompt="Monte os critérios para avaliar um modelo 3D para o Santa RP."><b>🧊 Avaliar modelo 3D</b><span>Checar qualidade técnica.</span></button>
+<button class="action" data-prompt="Crie uma lista de testes de qualidade para o Santa RP."><b>🔍 Revisar projeto</b><span>Preparar verificações.</span></button>
+<button class="action" data-prompt="Gere um modelo de relatório de progresso do Santa RP."><b>📊 Gerar relatório</b><span>Organizar progresso.</span></button>
+</div></section>
+<section class="panel"><p class="section-title">Conversa</p><div class="chat" id="chat" aria-live="polite"><div class="msg">A interface do aplicativo está pronta para demonstração. A inteligência artificial ainda não está conectada; por enquanto, nenhuma tarefa é executada automaticamente.</div></div>
+<form id="form"><input id="message" placeholder="Escreva sua tarefa..." autocomplete="off" aria-label="Escreva sua tarefa"><button type="submit">Enviar</button></form></section>
+<footer>Games I.A · Versão inicial · Não coloque senhas ou chaves nesta conversa.</footer>
+</div>
+<script>
+const chat=document.querySelector('#chat'),input=document.querySelector('#message');
+function add(text,kind=''){const el=document.createElement('div');el.className='msg '+kind;el.textContent=text;chat.append(el);chat.scrollTop=chat.scrollHeight}
+document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;input.focus()}));
+document.querySelector('#form').addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;add(value,'user');input.value='';add('Recebi sua tarefa. Esta versão ainda está em modo de demonstração: o motor de IA e as ferramentas de execução serão conectados numa etapa posterior, com segurança.')});
+</script>
+</body>
+</html>
