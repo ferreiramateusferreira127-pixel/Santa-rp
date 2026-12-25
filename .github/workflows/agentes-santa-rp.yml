@@ -148,15 +148,6 @@ jobs:
           } >> agent-reports/relatorio.md
 
 
-      - name: Executar os seis agentes de IA
-        if: ${{ always() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.SANTA_RP_AI_SCHEDULE_ENABLED == 'true')) }}
-        env:
-          SANTA_RP_AI_API_URL: https://api.groq.com/openai/v1/chat/completions
-          SANTA_RP_AI_MODEL: openai/gpt-oss-20b
-          SANTA_RP_AI_API_KEY: ${{ secrets.SANTA_RP_AI_API_KEY }}
-          SANTA_RP_BUILD_STATUS: ${{ steps.build.outcome || 'não executado' }}
-        run: node scripts/agents/santa-agents.mjs
-
       - name: Agente 6 — Relatórios
         if: always()
         shell: bash
@@ -164,11 +155,11 @@ jobs:
           {
             echo "## 6. Relatórios"
             echo "- Relatório consolidado gerado automaticamente."
-            echo "- Estado: auditoria estática e compilação; sem edição automática de arquivos."
+            echo "- Estado: auditoria estática e compilação; sem edição automática de arquivos ou chamadas a APIs de IA."
             if [ -s agent-reports/ia-relatorio.md ]; then
-              echo "- Relatório dos seis agentes de IA gerado; consulte ia-relatorio.md no artefato."
+              echo "- Auditoria automática local concluída; os seis papéis são coordenados pelo ChatGPT nesta conversa."
             else
-              echo "- IA externa não executada nesta rodada (sem configuração ou execução manual/agendada)."
+              echo "- Nenhuma IA externa/API é chamada por este workflow."
             fi
             echo "- Aprovação humana continua necessária para integrar modelos, remover arquivos ou publicar mudanças."
           } >> agent-reports/relatorio.md
