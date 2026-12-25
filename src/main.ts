@@ -350,7 +350,7 @@ for (const x of [-1.02,1.02]) for (const z of [-1.3,1.3]) {
 }
 const player = MeshBuilder.CreateCapsule("player-character", { radius: 0.42, height: 1.8, subdivisions: 4 }, scene);
 player.material = material("player-clothes", new Color3(0.12, 0.20, 0.27));
-player.position.set(0, 0.92, 5);
+player.position.set(-4.2, 0.92, -7);
 player.ellipsoid = new Vector3(0.42, 0.9, 0.42);
 player.checkCollisions = true;
 const head = MeshBuilder.CreateSphere("player-head", { diameter: 0.58, segments: 12 }, scene);
