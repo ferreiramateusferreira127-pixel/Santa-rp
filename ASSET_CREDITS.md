@@ -17,3 +17,8 @@ Os modelos abaixo são carregados em runtime como arquivos GLB externos. Os mode
 - Antes de ampliar a cidade, testar carregamento, escala, colisões e desempenho em aparelho Android real.
 
 Licenças e fatos dos modelos foram conferidos nas páginas oficiais dos arquivos em 25/12/2026.
+
+
+## Modelos GLB adicionados ao distrito inicial
+
+- Kit Cidade Low Poly, de kayquer: variantes detalhadas/PBR de casa média, prédio de apartamentos e ipê-amarelo (`variants/detail/...`). Licença CC0 1.0; uso e redistribuição permitidos. Repositório: https://github.com/kayquer/kit-cidade-lowpoly
