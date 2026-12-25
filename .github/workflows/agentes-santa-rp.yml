@@ -1,0 +1,168 @@
+name: Santa RP - Agentes automáticos
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 12 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: santa-rp-agentes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  auditoria:
+    name: Executar equipe de agentes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Preparar relatório
+        shell: bash
+        run: |
+          mkdir -p agent-reports
+          {
+            echo "# Relatório automático — Santa RP"
+            echo
+            echo "- Data UTC: $(date -u '+%Y-%m-%d %H:%M:%S')"
+            echo "- Evento: ${{ github.event_name }}"
+            echo "- Commit: ${{ github.sha }}"
+            echo
+          } > agent-reports/relatorio.md
+
+      - name: Agente 1 — Pesquisador (inventário de fontes)
+        shell: bash
+        run: |
+          {
+            echo "## 1. Pesquisador"
+            if [ -f ASSET_CREDITS.md ]; then
+              echo "- Registro de créditos encontrado: ASSET_CREDITS.md"
+            else
+              echo "- ALERTA: ASSET_CREDITS.md não encontrado."
+            fi
+            echo "- Esta rotina não navega na web nem baixa modelos; pesquisa de novos assets continua pendente de um serviço conectado."
+            echo
+          } >> agent-reports/relatorio.md
+
+      - name: Agente 2 — Avaliador de modelos 3D
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE' | tee /tmp/model-report.txt
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const root = 'public/assets/models';
+          const files = [];
+          function walk(dir) {
+            if (!fs.existsSync(dir)) return;
+            for (const entry of fs.readdirSync(dir, {withFileTypes:true})) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) walk(full);
+              else if (entry.name.toLowerCase().endsWith('.glb')) files.push(full);
+            }
+          }
+          walk(root);
+          console.log('## 2. Avaliador de modelos 3D');
+          if (!files.length) console.log('- Nenhum arquivo GLB encontrado.');
+          let failed = false;
+          for (const file of files) {
+            const stat = fs.statSync(file);
+            const fd = fs.openSync(file, 'r');
+            const header = Buffer.alloc(4);
+            fs.readSync(fd, header, 0, 4, 0);
+            fs.closeSync(fd);
+            const valid = header.toString('ascii') === 'glTF';
+            const sizeMB = (stat.size / 1024 / 1024).toFixed(2);
+            const ok = valid && stat.size <= 30 * 1024 * 1024;
+            if (!ok) failed = true;
+            console.log(`- ${ok ? 'PASSOU na triagem técnica' : 'REVISAR'}: ${file} — ${sizeMB} MB; cabeçalho GLB: ${valid ? 'válido' : 'inválido'}.`);
+          }
+          if (failed) process.exitCode = 1;
+          console.log('- Limite de tamanho usado nesta triagem: 30 MB por arquivo. Isso não substitui avaliação visual, licença, materiais ou teste no celular.');
+          NODE
+          cat /tmp/model-report.txt >> agent-reports/relatorio.md
+          echo >> agent-reports/relatorio.md
+
+      - name: Agente 3 — Construtor da cidade (verificação de integração)
+        shell: bash
+        run: |
+          {
+            echo "## 3. Construtor da cidade"
+            if [ -d src ] && [ -f src/main.ts ]; then
+              echo "- Código principal encontrado: src/main.ts"
+            else
+              echo "- ALERTA: código principal src/main.ts não encontrado."
+              exit 1
+            fi
+            echo "- Este agente verifica a presença da estrutura; não altera a cidade automaticamente."
+            echo
+          } >> agent-reports/relatorio.md
+
+      - name: Agente 4 — Fiscalizador (compilação)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm install --no-audit --no-fund
+
+      - name: Fiscalizador — compilar o jogo
+        run: npm run build
+
+      - name: Registrar resultado da compilação
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## 4. Fiscalizador"
+            if [ -d dist ]; then
+              echo "- Build web gerado: sim."
+            else
+              echo "- Build web gerado: não confirmado; consulte os logs da etapa de compilação."
+            fi
+            echo "- A compilação não substitui teste visual no Android/Poco X4 Pro."
+            echo
+          } >> agent-reports/relatorio.md
+
+      - name: Agente 5 — Atualizações e histórico
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## 5. Atualizações"
+            echo '### Arquivos alterados neste commit'
+            git show --pretty=format: --name-status -1 | sed '/^$/d' | head -80 || true
+            echo
+            echo "- O histórico completo permanece nos commits do GitHub."
+            echo
+          } >> agent-reports/relatorio.md
+
+      - name: Agente 6 — Relatórios
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## 6. Relatórios"
+            echo "- Relatório consolidado gerado automaticamente."
+            echo "- Estado: auditoria estática e compilação; sem edição automática de arquivos."
+            echo "- IA conectada: não configurada."
+            echo "- Aprovação humana continua necessária para integrar modelos, remover arquivos ou publicar mudanças."
+          } >> agent-reports/relatorio.md
+          cat agent-reports/relatorio.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar relatório como artefato
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Santa-RP-relatorio-agentes
+          path: agent-reports/relatorio.md
+          retention-days: 14
