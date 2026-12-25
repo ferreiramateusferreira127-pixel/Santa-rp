@@ -1,50 +1,29 @@
 # Games I.A
 
-Games I.A é o assistente de inteligência artificial planejado para apoiar o desenvolvimento de jogos, começando pelo Santa RP.
+Games I.A é a central de trabalho para desenvolvimento de jogos, começando pelo Santa RP.
 
-## Identidade
+## Modelo de funcionamento
 
-- Nome: Games I.A
-- Missão: ajudar a planejar, construir, revisar e documentar jogos.
-- Primeiro projeto atendido: Santa RP.
-- Idioma inicial: português do Brasil.
+- Uma única inteligência central, o ChatGPT, coordena seis especializações: City Builder, Especialista 3D, Inspetor de qualidade, Gerente de projeto, Pesquisador e Relator.
+- Os seis agentes são papéis especializados da mesma inteligência, não seis IAs independentes.
+- O aplicativo Games I.A é a interface/protótipo. Ele ainda não executa alterações no repositório nem chama o ChatGPT diretamente.
+- As tarefas são executadas pelo ChatGPT nesta conversa, usando as ferramentas disponíveis e confirmando o que foi realmente alterado.
 
-## O que a primeira versão fará
+## Regras
 
-1. Receber tarefas e perguntas sobre o projeto.
-2. Ler arquivos selecionados do repositório para entender o contexto.
-3. Dividir o trabalho em seis funções especializadas:
-   - Construtor: propõe e planeja melhorias para a cidade e os sistemas do jogo.
-   - Avaliador 3D: verifica metadados dos modelos e registra o que ainda exige inspeção visual e de licença.
-   - Inspetor: analisa código e resultados de build, sem confundir build com teste no celular.
-   - Atualizações: resume mudanças confirmadas no repositório.
-   - Pesquisador: prepara pesquisas e critérios; só afirma que pesquisou fontes externas quando houver ferramenta de navegação disponível.
-   - Relatórios: reúne resultados, pendências e próximos passos.
-4. Produzir relatórios em português.
+- Não usar Groq, chaves de API ou serviços pagos.
+- Não colocar tokens ou senhas no aplicativo ou no repositório.
+- Não afirmar que um agente executou algo sem evidência.
+- Preservar os controles, joystick, câmera e HUD aprovados do Santa RP.
+- Priorizar modelos 3D meio realistas, verificando licença, formato, materiais e desempenho antes da integração.
+- Separar claramente planejado, implementado, compilado e testado no aparelho.
 
-## Arquitetura inicial
+## Projeto inicial
 
-A primeira implementação reutiliza a integração Groq já preparada em `scripts/agents/santa-agents.mjs`. Os seis papéis são executados pelo mesmo modelo de IA com instruções diferentes; não são seis modelos independentes.
+Santa RP: jogo brasileiro de roleplay 3D para Android.
 
-A chave da API deve existir somente como segredo do GitHub Actions (`SANTA_RP_AI_API_KEY`). Nunca salvar chaves no código, em commits, issues ou relatórios.
+## Limites atuais
 
-## Limites da primeira versão
-
-- A IA gera análises e recomendações; não modifica automaticamente o jogo.
-- Não baixa nem importa modelos 3D automaticamente.
-- Não faz merge nem publica versões por conta própria.
-- Não afirma qualidade visual de modelos GLB sem imagens/renderizações.
-- Não afirma que o jogo foi testado num aparelho sem evidência de teste real.
-- A execução externa é manual por padrão; automações recorrentes exigem revisão de limites, privacidade e custos.
-
-## Etapas de evolução
-
-1. Fundação: identidade, regras de segurança e integração existente.
-2. Painel: interface simples para enviar tarefas e ler relatórios.
-3. Contexto: seleção segura dos arquivos do projeto que a IA pode consultar.
-4. Ferramentas controladas: propor alterações em branches separadas e apresentar diffs para revisão humana.
-5. Expansão: permitir que Games I.A apoie outros projetos de jogos além do Santa RP.
-
-## Critério de conclusão
-
-Games I.A só deve ser descrita como funcional quando uma execução real for confirmada, os resultados forem inspecionados e as limitações forem comunicadas. Criar esta documentação não significa que uma IA independente ou um painel já estejam prontos.
+- O APK Games I.A é uma interface local e não é, por si só, o motor de IA.
+- O workflow do GitHub faz verificações estáticas e compilações; não constrói a cidade nem executa os seis agentes como IAs independentes.
+- O ChatGPT só pode trabalhar quando a conversa e as ferramentas necessárias estiverem disponíveis; não trabalha em segundo plano depois que o chat é fechado.
