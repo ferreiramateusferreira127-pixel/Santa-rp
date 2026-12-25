@@ -1,39 +1,45 @@
-# Conectar a IA ao Santa RP
+# Conectar a IA Groq ao Santa RP
 
-O sistema de seis agentes foi preparado para usar qualquer serviço que ofereça uma API compatível com OpenAI Chat Completions. Nenhuma chave é armazenada no código.
+A integração do Santa RP está preparada para o endpoint de Chat Completions da Groq:
 
-## Configuração necessária
+- Endpoint: https://api.groq.com/openai/v1/chat/completions
+- Modelo inicial: openai/gpt-oss-20b
+- Plano: começar pelo nível gratuito, respeitando os limites mostrados no painel da conta.
 
-Um responsável adulto deve escolher um provedor cujos termos permitam o uso pretendido, verificar idade mínima, privacidade e cobrança, e então configurar no GitHub:
+A documentação oficial confirma a compatibilidade da API Groq com o formato OpenAI e publica os limites por modelo. Esses limites podem mudar e os valores exatos da conta devem ser conferidos no painel oficial.
 
-1. Abra Settings → Secrets and variables → Actions do repositório.
-2. Em Variables, crie:
-   - SANTA_RP_AI_API_URL: URL completa do endpoint de chat completions do provedor.
-   - SANTA_RP_AI_MODEL: identificador exato do modelo permitido pelo provedor.
-   - SANTA_RP_AI_SCHEDULE_ENABLED: use true somente se o responsável tiver verificado os limites/custos e quiser permitir execução agendada.
-3. Em Secrets, crie:
-   - SANTA_RP_AI_API_KEY: chave privada da API.
-4. Nunca coloque a chave em arquivos do repositório, mensagens, prints ou código-fonte.
+## Configuração da chave
 
-A URL e o nome do modelo dependem do provedor escolhido. Não copie exemplos de outro serviço sem confirmar a documentação atual dele.
+Como o usuário do projeto é menor de idade, um responsável adulto deve verificar os termos, a idade mínima, a privacidade e as condições atuais do serviço e, se for permitido, cuidar da criação/configuração da conta e da chave.
 
-## Como executar
+1. O responsável acessa o console oficial da Groq: https://console.groq.com/
+2. Confere os termos e o plano gratuito disponível.
+3. Se decidir prosseguir, cria uma API key no painel.
+4. No repositório Santa-rp, abre Settings → Secrets and variables → Actions.
+5. Em Repository secrets, cria um segredo com o nome exato SANTA_RP_AI_API_KEY e cola a chave diretamente no campo do GitHub.
+6. Não envie a chave no ChatGPT, não coloque em arquivos do repositório e não compartilhe em prints.
 
-- A execução manual do workflow Santa RP - Agentes automáticos chama os seis agentes quando as três configurações obrigatórias estão presentes.
-- A execução agendada só chama a IA se SANTA_RP_AI_SCHEDULE_ENABLED estiver definido como true.
-- Push e pull request continuam fazendo as verificações e o build, sem chamar a API de IA automaticamente.
-- O relatório é publicado no artifact Santa-RP-relatorio-agentes.
+Não é necessário criar variáveis de endpoint ou modelo: o workflow já usa os valores Groq acima.
 
-## O que esta primeira versão faz
+## Executar
 
-- Seis chamadas especializadas ao modelo, uma para cada função definida em AGENTES_SANTA_RP.md.
-- Lê o inventário do projeto e metadados estruturais dos arquivos GLB.
-- Produz recomendações, triagem técnica, fiscalização e relatório consolidado.
-- Não altera código, não baixa modelos e não faz merge. Isso evita que uma resposta incorreta da IA modifique o jogo sem revisão.
+Depois que o responsável configurar o segredo, abra Actions → Santa RP - Agentes automáticos → Run workflow. A execução manual chama os seis agentes e publica o relatório como artefato.
 
-## Limitações importantes
+A execução diária continua desativada por padrão. Só deve ser ativada se o responsável revisar limites, privacidade e custos e decidir habilitá-la.
 
-- O agente Pesquisador não tem navegação web nesta versão; ele informa o que precisa ser pesquisado e verificado.
-- O Avaliador lê cabeçalho e metadados GLB, mas não consegue aprovar aparência visual sem imagens/renderizações.
-- Build aprovado não significa que o jogo foi testado no celular.
-- O modelo pode errar. Toda alteração futura deve passar por revisão e build antes de ser integrada.
+## Segurança e limites
+
+- A chave fica apenas em GitHub Actions Secrets.
+- O agente externo só roda em execução manual ou agendada explicitamente habilitada.
+- Os seis papéis usam o mesmo modelo; não são seis serviços de IA separados.
+- Esta primeira versão é somente leitura: a IA produz análises e recomendações, mas não altera o jogo, baixa modelos ou faz merge.
+- O Pesquisador não tem navegação web nesta versão.
+- O Avaliador não consegue confirmar qualidade visual de um GLB sem renderização/imagem.
+- Um build bem-sucedido não substitui teste real no celular.
+- O plano gratuito tem limites e disponibilidade que podem mudar; não é garantido como serviço ilimitado ou permanente.
+
+## Fontes oficiais
+
+- Groq OpenAI Compatibility: https://console.groq.com/docs/openai
+- Groq Rate Limits: https://console.groq.com/docs/rate-limits
+- Groq Quickstart: https://console.groq.com/docs/quickstart
