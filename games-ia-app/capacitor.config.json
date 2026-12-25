@@ -1,0 +1,8 @@
+{
+  "appId": "com.gamesia.assistant",
+  "appName": "Games I.A",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#080d18"
+  }
+}
