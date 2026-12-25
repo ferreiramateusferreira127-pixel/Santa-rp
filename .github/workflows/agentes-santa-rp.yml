@@ -151,8 +151,8 @@ jobs:
       - name: Executar os seis agentes de IA
         if: ${{ always() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.SANTA_RP_AI_SCHEDULE_ENABLED == 'true')) }}
         env:
-          SANTA_RP_AI_API_URL: ${{ vars.SANTA_RP_AI_API_URL }}
-          SANTA_RP_AI_MODEL: ${{ vars.SANTA_RP_AI_MODEL }}
+          SANTA_RP_AI_API_URL: https://api.groq.com/openai/v1/chat/completions
+          SANTA_RP_AI_MODEL: openai/gpt-oss-20b
           SANTA_RP_AI_API_KEY: ${{ secrets.SANTA_RP_AI_API_KEY }}
           SANTA_RP_BUILD_STATUS: ${{ steps.build.outcome || 'não executado' }}
         run: node scripts/agents/santa-agents.mjs
