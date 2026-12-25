@@ -51,7 +51,11 @@ style.textContent = `
   .joystick{position:absolute;left:22px;bottom:calc(28px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,#ffffff12 0 43%,#10182099 44% 100%);border:2px solid #ffffff75;box-shadow:inset 0 0 0 8px #ffffff12,0 8px 24px #0008;backdrop-filter:blur(3px);touch-action:none;display:grid;place-items:center}
   .joystick:before{content:"";position:absolute;width:76px;height:76px;border-radius:50%;border:1px solid #ffffff35;box-shadow:inset 0 0 14px #0005;pointer-events:none}
   .stick{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#f4f5f2,#aeb8b7);border:2px solid #ffffffd9;box-shadow:0 4px 12px #0009,inset 0 -4px 8px #52605f55;pointer-events:none;will-change:transform}
-  .jump{position:absolute;right:24px;bottom:calc(48px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;background:#d5a43d;color:#17130a;border:3px solid #fff8;font-size:12px}\n  .icon-button{display:grid;place-items:center;padding:10px}\n  .icon-button img{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}\n  .run.icon-button,.camera-btn.icon-button,.vehicle-enter.icon-button{width:58px;height:58px;border-radius:50%;padding:11px}\n  .jump.icon-button{padding:15px}
+  .jump{position:absolute;right:24px;bottom:calc(48px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;background:#d5a43d;color:#17130a;border:3px solid #fff8;font-size:12px}
+  .icon-button{display:grid;place-items:center;padding:10px}
+  .icon-button img{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+  .run.icon-button,.camera-btn.icon-button,.vehicle-enter.icon-button{width:58px;height:58px;border-radius:50%;padding:11px}
+  .jump.icon-button{padding:15px}
 
   .run,.camera-btn,.vehicle-enter,.accelerate,.brake{position:absolute;border:2px solid #ffffffbb;color:#fff;background:#18231fdc;border-radius:14px;padding:12px 14px;font-size:10px;box-shadow:0 5px 16px #0008;touch-action:none}
   .run{left:28px;bottom:calc(170px + env(safe-area-inset-bottom))}
@@ -316,5 +320,8 @@ scene.onBeforeRenderObservable.add(() => {
   }
 });
 
-document.addEventListener("contextmenu", event => { if ((event.target as HTMLElement).closest(".hud")) event.preventDefault(); });\ndocument.addEventListener("selectstart", event => { if ((event.target as HTMLElement).closest(".hud")) event.preventDefault(); });\n\nengine.runRenderLoop(() => scene.render());
+document.addEventListener("contextmenu", event => { if ((event.target as HTMLElement).closest(".hud")) event.preventDefault(); });
+document.addEventListener("selectstart", event => { if ((event.target as HTMLElement).closest(".hud")) event.preventDefault(); });
+
+engine.runRenderLoop(() => scene.render());
 window.addEventListener("resize", () => engine.resize());
