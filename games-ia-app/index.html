@@ -19,7 +19,7 @@ h2{font-size:18px;margin:0 0 8px}.intro{line-height:1.6;color:#c0cee0;margin:0}
 .section-title{font-size:12px;color:#9eb5d2;text-transform:uppercase;letter-spacing:1px;margin:0 0 10px}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-.chat{display:flex;flex-direction:column;gap:9px;min-height:120px;max-height:34vh;overflow:auto}
+.handoff{display:none;margin-top:10px;padding:12px;border:1px solid #286078;border-radius:12px;background:#0b2030}.handoff p{font-size:12px;color:#c0cee0;line-height:1.5;margin:0 0 10px}.handoff button{border:0;border-radius:10px;padding:11px 14px;background:#35cdbd;color:#06111c;font-weight:800;width:100%}.chat{display:flex;flex-direction:column;gap:9px;min-height:120px;max-height:34vh;overflow:auto}
 .msg{padding:12px 13px;border-radius:13px;background:#0c1727;border:1px solid var(--line);font-size:13px;line-height:1.5;max-width:92%;white-space:pre-wrap}.msg.user{align-self:flex-end;background:#123354}
 form{display:flex;gap:9px;margin-top:12px}input{min-width:0;flex:1;background:#080f1c;border:1px solid #2b405e;border-radius:12px;padding:13px;color:white;font:inherit}form button{border:0;border-radius:12px;padding:0 17px;background:linear-gradient(135deg,#238de0,#35cdbd);color:#06111c;font-weight:800}
 footer{text-align:center;color:#71849e;font-size:11px;padding:6px}
@@ -47,16 +47,16 @@ footer{text-align:center;color:#71849e;font-size:11px;padding:6px}
 <button class="action" data-prompt="Gere um modelo de relatório de progresso do Santa RP."><b>📊 Gerar relatório</b><span>Organizar progresso.</span></button>
 </div></section>
 <section class="panel"><p class="section-title">Conversa</p><div class="chat" id="chat" aria-live="polite"><div class="msg">Motor local especializado ativo. Escreva uma tarefa: ele identifica o agente adequado e apresenta um roteiro técnico. Funciona offline, sem API ou cobrança.</div></div>
-<form id="form"><input id="message" placeholder="Escreva sua tarefa..." autocomplete="off" aria-label="Escreva sua tarefa"><button type="submit">Enviar</button></form></section>
+<form id="form"><input id="message" placeholder="Escreva sua tarefa..." autocomplete="off" aria-label="Escreva sua tarefa"><button type="submit">Enviar</button></form><div class="handoff" id="handoff"><p id="handoffText">Tarefa pronta para enviar ao motor ChatGPT.</p><button id="copyTask" type="button">Copiar tarefa para o motor ChatGPT</button></div></section>
 <footer>Games I.A · Versão inicial · Não coloque senhas ou chaves nesta conversa.</footer>
 </div>
 <script type="module">
 import { routeTask, agents } from './agent-engine.js';
-const chat=document.querySelector('#chat'),input=document.querySelector('#message');
+const chat=document.querySelector('#chat'),input=document.querySelector('#message');\nlet latestTask='';\nconst handoff=document.querySelector('#handoff'),handoffText=document.querySelector('#handoffText');
 function add(text,kind=''){const el=document.createElement('div');el.className='msg '+kind;el.textContent=text;chat.append(el);chat.scrollTop=chat.scrollHeight}
 document.querySelectorAll('.agent').forEach((card,index)=>{card.setAttribute('role','button');card.setAttribute('tabindex','0');card.style.cursor='pointer';card.addEventListener('click',()=>{input.value='Quero ajuda do agente '+agents[index].name+' para meu jogo.';input.focus()})});
 document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;input.focus()}));
-document.querySelector('#form').addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;add(value,'user');input.value='';add(routeTask(value))});
+document.querySelector('#form').addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;add(value,'user');input.value='';const result=routeTask(value);add(result);const selected=(result.match(/Agente selecionado: ([^\\n]+)/)||[])[1]||'Agente especialista';latestTask='GAMES I.A — TAREFA PARA O MOTOR CHATGPT\\n\\nProjeto: Santa RP\\nRepositório: https://github.com/ferreiramateusferreira127-pixel/Santa-rp\\nAgente responsável: '+selected+'\\nPedido do usuário: '+value+'\\n\\nINSTRUÇÕES AO MOTOR: Você é o coordenador e executor desta tarefa. Inspecione o estado atual do repositório antes de alterar qualquer coisa. Execute a tarefa de verdade usando as ferramentas disponíveis; preserve controles, câmera, HUD e recursos aprovados. Não invente resultados. Se precisar de referência ou modelo 3D, pesquise e confira licença, qualidade e compatibilidade mobile antes de integrar. Faça alterações pequenas e seguras, registre os arquivos modificados e o commit. Verifique build/testes quando possível e informe claramente o que foi e não foi testado. Não use serviços pagos nem solicite chaves secretas. Se não puder executar alguma parte, explique exatamente o bloqueio e a próxima ação necessária.';handoffText.textContent='Agente escolhido: '+selected+'. A tarefa está pronta. Copie e cole no chat do motor ChatGPT para ele executar usando as ferramentas disponíveis.';handoff.style.display='block'});\ndocument.querySelector('#copyTask').addEventListener('click',async()=>{if(!latestTask)return;try{await navigator.clipboard.writeText(latestTask);handoffText.textContent='Tarefa copiada! Cole no chat do motor ChatGPT.'}catch{const area=document.createElement('textarea');area.value=latestTask;document.body.append(area);area.select();document.execCommand('copy');area.remove();handoffText.textContent='Tentei copiar a tarefa. Se não funcionar, selecione e copie manualmente.'}});
 </script>
 </body>
 </html>
