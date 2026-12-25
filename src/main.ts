@@ -1,6 +1,6 @@
 import {
   Engine, Scene, ArcRotateCamera, HemisphericLight, DirectionalLight,
-  Vector3, MeshBuilder, StandardMaterial, Color3, Color4, Mesh
+  Vector3, MeshBuilder, StandardMaterial, DynamicTexture, Color3, Color4, Mesh
 } from "@babylonjs/core";
 import "@babylonjs/loaders";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader";
@@ -142,7 +142,109 @@ function makeBuilding(name: string, x: number, z: number, w: number, h: number, 
     }
   }
 }
-makeBuilding("station", -18, -7, 12, 5, 15, buildingMats[1]);
+
+function createSpawnStation() {
+  // Praça de chegada e Estação Santa RP: arquitetura moderna de porte médio.
+  const plazaMat = material("station-plaza-stone", new Color3(0.48, 0.49, 0.45));
+  const concreteMat = material("station-concrete", new Color3(0.72, 0.70, 0.64));
+  const glass = material("station-glass", new Color3(0.12, 0.25, 0.29));
+  glass.alpha = 0.82;
+  const metal = material("station-metal", new Color3(0.18, 0.21, 0.21));
+  const accent = material("station-gold-accent", new Color3(0.78, 0.53, 0.17));
+  const pavement = MeshBuilder.CreateGround("spawn-plaza", { width: 17, height: 23 }, scene);
+  pavement.position.set(-4.2, 0.055, -7);
+  pavement.material = plazaMat;
+  pavement.checkCollisions = true;
+
+  const body = MeshBuilder.CreateBox("estacao-santa-body", { width: 14, height: 5.2, depth: 17 }, scene);
+  body.position.set(-20, 2.8, -7);
+  body.material = concreteMat;
+  body.checkCollisions = true;
+
+  // Fachada frontal envidraçada voltada para a praça.
+  const facade = MeshBuilder.CreateBox("station-glass-facade", { width: 0.16, height: 3.45, depth: 12.8 }, scene);
+  facade.position.set(-12.88, 2.15, -7);
+  facade.material = glass;
+  const frameTop = MeshBuilder.CreateBox("station-facade-header", { width: 0.42, height: 0.32, depth: 14.2 }, scene);
+  frameTop.position.set(-12.82, 4.05, -7);
+  frameTop.material = metal;
+  const frameBottom = MeshBuilder.CreateBox("station-facade-base", { width: 0.38, height: 0.24, depth: 14.2 }, scene);
+  frameBottom.position.set(-12.82, 0.42, -7);
+  frameBottom.material = metal;
+  for (let z = -12.2; z <= -1.8; z += 2.6) {
+    const mullion = MeshBuilder.CreateBox("station-glass-mullion", { width: 0.24, height: 3.5, depth: 0.12 }, scene);
+    mullion.position.set(-12.72, 2.15, z);
+    mullion.material = metal;
+  }
+
+  // Marquise metálica, pilares e entrada principal.
+  const canopy = MeshBuilder.CreateBox("station-entry-canopy", { width: 3.4, height: 0.28, depth: 15.5 }, scene);
+  canopy.position.set(-11.5, 4.35, -7);
+  canopy.material = metal;
+  for (const z of [-13.6, -0.4]) {
+    const pillar = MeshBuilder.CreateBox("station-canopy-pillar", { width: 0.32, height: 4.1, depth: 0.32 }, scene);
+    pillar.position.set(-10.15, 2.25, z);
+    pillar.material = metal;
+  }
+  const entry = MeshBuilder.CreateBox("station-entry-door", { width: 0.2, height: 2.65, depth: 2.2 }, scene);
+  entry.position.set(-12.65, 1.75, -7);
+  entry.material = glass;
+
+  // Faixa de identificação com texto gravado em textura.
+  const sign = MeshBuilder.CreateBox("station-sign-panel", { width: 0.22, height: 0.9, depth: 8.8 }, scene);
+  sign.position.set(-12.65, 4.8, -7);
+  sign.material = metal;
+  const signTexture = new DynamicTexture("station-sign-texture", { width: 1024, height: 180 }, scene, false);
+  signTexture.hasAlpha = true;
+  signTexture.drawText("ESTAÇÃO SANTA RP", 42, 120, "bold 76px Arial", "#f4d58a", "transparent", true);
+  const signMat = new StandardMaterial("station-sign-lettering", scene);
+  signMat.diffuseTexture = signTexture;
+  signMat.emissiveColor = new Color3(0.8, 0.65, 0.35);
+  signMat.disableLighting = true;
+  const signFace = MeshBuilder.CreatePlane("station-sign-face", { width: 8.1, height: 0.72 }, scene);
+  signFace.position.set(-12.51, 4.8, -7);
+  signFace.rotation.y = Math.PI / 2;
+  signFace.material = signMat;
+
+  // Piso tátil, bancos, canteiros e iluminação da área de chegada.
+  const tactileMat = material("station-tactile-yellow", new Color3(0.82, 0.66, 0.28));
+  const tactile = MeshBuilder.CreateBox("station-tactile-path", { width: 0.28, height: 0.035, depth: 17 }, scene);
+  tactile.position.set(-3.5, 0.1, -7);
+  tactile.material = tactileMat;
+  for (const z of [-14.5, 0.5]) {
+    const planter = MeshBuilder.CreateBox("station-planter", { width: 1.6, height: 0.55, depth: 3.2 }, scene);
+    planter.position.set(-6.3, 0.32, z);
+    planter.material = concreteMat;
+    const shrub = MeshBuilder.CreateSphere("station-shrub", { diameter: 1.35, segments: 12 }, scene);
+    shrub.position.set(-6.3, 0.95, z);
+    shrub.scaling.y = 0.55;
+    shrub.material = grassMat;
+    const bench = MeshBuilder.CreateBox("station-bench-seat", { width: 0.65, height: 0.14, depth: 2.1 }, scene);
+    bench.position.set(-3.8, 0.62, z);
+    bench.material = roofMat;
+    for (const dz of [-0.8, 0.8]) {
+      const leg = MeshBuilder.CreateBox("station-bench-leg", { width: 0.55, height: 0.58, depth: 0.12 }, scene);
+      leg.position.set(-3.8, 0.32, z + dz);
+      leg.material = metal;
+    }
+  }
+  for (const z of [-17, 3]) {
+    const pole = MeshBuilder.CreateCylinder("station-light-pole", { height: 5.2, diameter: 0.13, tessellation: 12 }, scene);
+    pole.position.set(-1.8, 2.65, z);
+    pole.material = metal;
+    const lamp = MeshBuilder.CreateBox("station-lamp-head", { width: 0.65, height: 0.16, depth: 0.35 }, scene);
+    lamp.position.set(-1.8, 5.25, z);
+    lamp.material = accent;
+  }
+  // Faixas de travessia ligam a praça à rua.
+  for (let i = 0; i < 6; i++) {
+    const stripe = MeshBuilder.CreateBox("station-crosswalk-stripe", { width: 3.1, height: 0.04, depth: 0.42 }, scene);
+    stripe.position.set(0.2, 0.075, -10.5 + i * 1.25);
+    stripe.material = whiteMat;
+  }
+}
+createSpawnStation();
+
 makeBuilding("market", 18, -12, 10, 4, 9, buildingMats[0]);
 makeBuilding("residential-a", -19, 18, 9, 7, 10, buildingMats[2]);
 makeBuilding("residential-b", 19, 17, 10, 6, 11, buildingMats[3]);
