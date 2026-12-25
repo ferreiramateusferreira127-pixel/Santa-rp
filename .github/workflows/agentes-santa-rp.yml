@@ -56,6 +56,7 @@ jobs:
       - name: Agente 2 — Avaliador de modelos 3D
         shell: bash
         run: |
+          set -o pipefail
           node --input-type=module <<'NODE' | tee /tmp/model-report.txt
           import fs from 'node:fs';
           import path from 'node:path';
@@ -110,7 +111,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Instalar dependências
         run: npm install --no-audit --no-fund
