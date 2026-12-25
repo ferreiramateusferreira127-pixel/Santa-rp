@@ -3,6 +3,7 @@ import {
   Vector3, MeshBuilder, StandardMaterial, Color3, Color4, Mesh
 } from "@babylonjs/core";
 import "@babylonjs/loaders";
+import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader";
 
 const root = document.querySelector<HTMLDivElement>("#app");
 if (!root) throw new Error("Elemento #app não encontrado.");
@@ -147,6 +148,67 @@ makeBuilding("residential-a", -19, 18, 9, 7, 10, buildingMats[2]);
 makeBuilding("residential-b", 19, 17, 10, 6, 11, buildingMats[3]);
 makeBuilding("clinic", -20, 37, 11, 5, 10, buildingMats[1]);
 makeBuilding("apartments", 20, 38, 10, 10, 12, buildingMats[0]);
+
+/*
+ * Modelos 3D realistas externos em GLB (CC0 1.0).
+ * O carregamento é feito uma vez por modelo; as cópias reutilizam a mesma geometria.
+ * Se a conexão falhar, os prédios de geometria acima continuam visíveis como fallback.
+ */
+async function addGlbDistrict(
+  url: string,
+  modelName: string,
+  placements: Array<{ x: number; z: number; scale: number }>
+) {
+  try {
+    const parsed = new URL(url);
+    const baseUrl = parsed.href.slice(0, parsed.href.lastIndexOf("/") + 1);
+    const fileName = parsed.pathname.split("/").pop()!;
+    const imported = await SceneLoader.ImportMeshAsync("", baseUrl, fileName, scene);
+    const rootMesh = imported.meshes[0];
+    if (!rootMesh) throw new Error("GLB sem malha raiz");
+
+    rootMesh.name = modelName;
+    rootMesh.position.set(placements[0].x, 0, placements[0].z);
+    rootMesh.scaling.setAll(placements[0].scale);
+
+    for (const mesh of imported.meshes) {
+      if (mesh.getTotalVertices() > 0) mesh.checkCollisions = true;
+    }
+
+    for (let i = 1; i < placements.length; i++) {
+      const copy = rootMesh.clone(modelName + "-copy-" + i, null, false);
+      if (!copy) continue;
+      copy.position.set(placements[i].x, 0, placements[i].z);
+      copy.scaling.setAll(placements[i].scale);
+      copy.checkCollisions = true;
+    }
+  } catch (error) {
+    console.warn("Não foi possível carregar o modelo 3D " + modelName, error);
+  }
+}
+
+// Centro: prédio urbano com fachadas texturizadas e equipamentos no telhado.
+void addGlbDistrict(
+  "https://mint.gg/free-3d-models/download/realistic-city-building.glb",
+  "santa-realistic-city-building",
+  [
+    { x: -29, z: -30, scale: 5.2 },
+    { x: 29, z: -30, scale: 5.2 },
+    { x: -29, z: 10, scale: 5.2 }
+  ]
+);
+
+// Bairro residencial: casas de dois andares com tijolo, telhado e janelas texturizadas.
+void addGlbDistrict(
+  "https://mint.gg/free-3d-models/download/realistic-house.glb",
+  "santa-realistic-house",
+  [
+    { x: 29, z: 10, scale: 4.2 },
+    { x: -29, z: 30, scale: 4.2 },
+    { x: 29, z: 30, scale: 4.2 }
+  ]
+);
+
 
 // A simple bus terminal behind the station, reserved for the future bus job.
 const terminal = MeshBuilder.CreateGround("bus-terminal", { width: 18, height: 12 }, scene);
