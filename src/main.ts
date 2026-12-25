@@ -336,6 +336,67 @@ for (let i = 0; i < 3; i++) {
 }
 
 
+
+// Terminal de ônibus Santa RP — primeira entrega executada pelo City Builder.
+// A área fica atrás da estação e preserva os controles e a câmera existentes.
+const terminalConcrete = material("terminal-concrete", new Color3(0.66, 0.67, 0.63));
+const terminalMetal = material("terminal-metal", new Color3(0.17, 0.22, 0.23));
+const terminalRoof = material("terminal-roof", new Color3(0.22, 0.27, 0.28));
+const terminalGlass = material("terminal-glass", new Color3(0.23, 0.38, 0.39));
+terminal.position.set(-18, 0.045, -22);
+terminal.checkCollisions = true;
+
+// Caminho acessível ligando o terminal à praça da estação.
+const terminalWalk = MeshBuilder.CreateGround("terminal-station-walkway", { width: 6, height: 8 }, scene);
+terminalWalk.position.set(-18, 0.052, -14);
+terminalWalk.material = terminalConcrete;
+terminalWalk.checkCollisions = true;
+
+// Cobertura longa com pilares e painel de vidro contra chuva e vento.
+const shelterRoof = MeshBuilder.CreateBox("terminal-shelter-roof", { width: 16, height: 0.32, depth: 4.8 }, scene);
+shelterRoof.position.set(-18, 3.65, -22.2);
+shelterRoof.material = terminalRoof;
+for (const x of [-25.4, -18, -10.6]) {
+  const post = MeshBuilder.CreateBox("terminal-shelter-post", { width: 0.24, height: 3.45, depth: 0.24 }, scene);
+  post.position.set(x, 1.78, -20.2);
+  post.material = terminalMetal;
+  post.checkCollisions = true;
+}
+const backGlass = MeshBuilder.CreateBox("terminal-back-glass", { width: 15.2, height: 2.15, depth: 0.12 }, scene);
+backGlass.position.set(-18, 1.95, -24.35);
+backGlass.material = terminalGlass;
+const fascia = MeshBuilder.CreateBox("terminal-sign-panel", { width: 10.5, height: 0.72, depth: 0.18 }, scene);
+fascia.position.set(-18, 3.08, -19.72);
+fascia.material = terminalMetal;
+const terminalSignTexture = new DynamicTexture("terminal-sign-texture", { width: 1024, height: 160 }, scene, false);
+terminalSignTexture.drawText("TERMINAL SANTA RP", 45, 108, "bold 76px Arial", "#f4d58a", "#172324", true);
+const terminalSignMat = new StandardMaterial("terminal-sign-material", scene);
+terminalSignMat.diffuseTexture = terminalSignTexture;
+terminalSignMat.emissiveColor = new Color3(0.65, 0.52, 0.28);
+terminalSignMat.disableLighting = true;
+const terminalSignFace = MeshBuilder.CreatePlane("terminal-sign-face", { width: 9.8, height: 0.62 }, scene);
+terminalSignFace.position.set(-18, 3.08, -19.61);
+terminalSignFace.material = terminalSignMat;
+
+// Bancos, lixeiras e identificação dos pontos de embarque.
+for (let i = 0; i < 3; i++) {
+  const x = -23 + i * 5;
+  const seat = MeshBuilder.CreateBox("terminal-bench-seat", { width: 2.1, height: 0.16, depth: 0.48 }, scene);
+  seat.position.set(x, 0.62, -23.5);
+  seat.material = roofMat;
+  for (const dx of [-0.82, 0.82]) {
+    const leg = MeshBuilder.CreateBox("terminal-bench-leg", { width: 0.12, height: 0.58, depth: 0.12 }, scene);
+    leg.position.set(x + dx, 0.31, -23.5);
+    leg.material = terminalMetal;
+  }
+  const baySign = MeshBuilder.CreateBox("terminal-bay-sign", { width: 0.12, height: 1.25, depth: 0.72 }, scene);
+  baySign.position.set(x, 1.8, -19.75);
+  baySign.material = terminalMetal;
+}
+const bin = MeshBuilder.CreateCylinder("terminal-bin", { height: 0.85, diameter: 0.42, tessellation: 12 }, scene);
+bin.position.set(-10.4, 0.47, -23.2);
+bin.material = terminalMetal;
+
 const carMat = material("car-paint", new Color3(0.72, 0.12, 0.09));
 const tireMat = material("car-tires", new Color3(0.045, 0.05, 0.055));
 const glassMat = material("car-glass", new Color3(0.12, 0.24, 0.29));
