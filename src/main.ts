@@ -160,7 +160,7 @@ async function addGlbDistrict(
   placements: Array<{ x: number; z: number; scale: number }>
 ) {
   try {
-    const parsed = new URL(url);
+    const parsed = new URL(url, window.location.href);
     const baseUrl = parsed.href.slice(0, parsed.href.lastIndexOf("/") + 1);
     const fileName = parsed.pathname.split("/").pop()!;
     const imported = await SceneLoader.ImportMeshAsync("", baseUrl, fileName, scene);
@@ -189,7 +189,7 @@ async function addGlbDistrict(
 
 // Centro: prédio urbano com fachadas texturizadas e equipamentos no telhado.
 void addGlbDistrict(
-  "https://mint.gg/free-3d-models/download/realistic-city-building.glb",
+  "/assets/models/predio_apartamentos.glb",
   "santa-realistic-city-building",
   [
     { x: -29, z: -30, scale: 5.2 },
@@ -200,12 +200,26 @@ void addGlbDistrict(
 
 // Bairro residencial: casas de dois andares com tijolo, telhado e janelas texturizadas.
 void addGlbDistrict(
-  "https://mint.gg/free-3d-models/download/realistic-house.glb",
+  "/assets/models/casa_media.glb",
   "santa-realistic-house",
   [
     { x: 29, z: 10, scale: 4.2 },
     { x: -29, z: 30, scale: 4.2 },
     { x: 29, z: 30, scale: 4.2 }
+  ]
+);
+
+// Árvores de ipê-amarelo para dar identidade brasileira às ruas do centro.
+void addGlbDistrict(
+  "/assets/models/ipe_amarelo.glb",
+  "santa-ipe-amarelo",
+  [
+    { x: -12, z: -34, scale: 1.4 },
+    { x: 12, z: -34, scale: 1.4 },
+    { x: -12, z: -4, scale: 1.4 },
+    { x: 12, z: -4, scale: 1.4 },
+    { x: -12, z: 26, scale: 1.4 },
+    { x: 12, z: 26, scale: 1.4 }
   ]
 );
 
