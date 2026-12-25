@@ -22,10 +22,10 @@ root.innerHTML = `
       <div class="hint" id="hint">Use o controle para caminhar</div>
       <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
       
-      <button class="jump" id="jump" type="button">PULAR</button>
-      <button class="run" id="run" type="button">CORRER</button>
-      <button class="camera-btn" id="camera-btn" type="button">CÂMERA</button>
-      <button class="vehicle-enter" id="vehicle-enter" type="button">ENTRAR NO CARRO</button>
+      <button class="jump icon-button" id="jump" type="button" aria-label="Pular"><img src="/icons/jump.svg" alt="" draggable="false"></button>
+      <button class="run icon-button" id="run" type="button" aria-label="Correr"><img src="/icons/run.svg" alt="" draggable="false"></button>
+      <button class="camera-btn icon-button" id="camera-btn" type="button" aria-label="Mudar câmera"><img src="/icons/camera.svg" alt="" draggable="false"></button>
+      <button class="vehicle-enter icon-button" id="vehicle-enter" type="button" aria-label="Entrar ou sair do carro"><img src="/icons/car.svg" alt="" draggable="false"></button>
       <div class="vehicle-controls" id="vehicle-controls" hidden>
         <button class="accelerate" id="accelerate" type="button">ACELERAR</button>
         <button class="brake" id="brake" type="button">FREIO / RÉ</button>
@@ -37,7 +37,7 @@ root.innerHTML = `
 
 const style = document.createElement("style");
 style.textContent = `
-  *{box-sizing:border-box}html,body,#app{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif}
+  *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}img,button{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}html,body,#app{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif}
   .game{position:relative;width:100%;height:100%;overflow:hidden;background:#17251f}
   #game-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none}
   .topbar{position:absolute;top:0;left:0;right:0;padding:calc(14px + env(safe-area-inset-top)) 17px 12px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#08100ddd,transparent);pointer-events:none}
@@ -51,7 +51,7 @@ style.textContent = `
   .joystick{position:absolute;left:22px;bottom:calc(28px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,#ffffff12 0 43%,#10182099 44% 100%);border:2px solid #ffffff75;box-shadow:inset 0 0 0 8px #ffffff12,0 8px 24px #0008;backdrop-filter:blur(3px);touch-action:none;display:grid;place-items:center}
   .joystick:before{content:"";position:absolute;width:76px;height:76px;border-radius:50%;border:1px solid #ffffff35;box-shadow:inset 0 0 14px #0005;pointer-events:none}
   .stick{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#f4f5f2,#aeb8b7);border:2px solid #ffffffd9;box-shadow:0 4px 12px #0009,inset 0 -4px 8px #52605f55;pointer-events:none;will-change:transform}
-  .jump{position:absolute;right:24px;bottom:calc(48px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;background:#d5a43d;color:#17130a;border:3px solid #fff8;font-size:12px}
+  .jump{position:absolute;right:24px;bottom:calc(48px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;background:#d5a43d;color:#17130a;border:3px solid #fff8;font-size:12px}\n  .icon-button{display:grid;place-items:center;padding:10px}\n  .icon-button img{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}\n  .run.icon-button,.camera-btn.icon-button,.vehicle-enter.icon-button{width:58px;height:58px;border-radius:50%;padding:11px}\n  .jump.icon-button{padding:15px}
 
   .run,.camera-btn,.vehicle-enter,.accelerate,.brake{position:absolute;border:2px solid #ffffffbb;color:#fff;background:#18231fdc;border-radius:14px;padding:12px 14px;font-size:10px;box-shadow:0 5px 16px #0008;touch-action:none}
   .run{left:28px;bottom:calc(170px + env(safe-area-inset-bottom))}
@@ -237,13 +237,13 @@ enterButton.addEventListener("click", () => {
     driving = true; player.isVisible = false; head.isVisible = false;
     camera.lockedTarget = car; vehicleControls.hidden = false; runButton.hidden = true;
     document.querySelector("#hint")!.textContent = "Use o joystick para virar e os pedais para dirigir";
-    enterButton.textContent = "SAIR DO CARRO";
+    enterButton.setAttribute("aria-label", "Sair do carro");
   } else {
     driving = false; player.position.x = car.position.x + 2.4; player.position.z = car.position.z;
     player.isVisible = true; head.isVisible = true; camera.lockedTarget = player;
     vehicleControls.hidden = true; runButton.hidden = false; throttle = 0; braking = 0; carSpeed = 0;
     document.querySelector("#hint")!.textContent = "Use o controle para caminhar";
-    enterButton.textContent = "ENTRAR NO CARRO";
+    enterButton.setAttribute("aria-label", "Entrar no carro");
   }
 });
 const cameraButton = document.querySelector<HTMLButtonElement>("#camera-btn")!;
@@ -316,5 +316,5 @@ scene.onBeforeRenderObservable.add(() => {
   }
 });
 
-engine.runRenderLoop(() => scene.render());
+document.addEventListener("contextmenu", event => { if ((event.target as HTMLElement).closest(".hud")) event.preventDefault(); });\ndocument.addEventListener("selectstart", event => { if ((event.target as HTMLElement).closest(".hud")) event.preventDefault(); });\n\nengine.runRenderLoop(() => scene.render());
 window.addEventListener("resize", () => engine.resize());
