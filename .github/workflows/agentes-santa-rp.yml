@@ -156,11 +156,8 @@ jobs:
             echo "## 6. Relatórios"
             echo "- Relatório consolidado gerado automaticamente."
             echo "- Estado: auditoria estática e compilação; sem edição automática de arquivos ou chamadas a APIs de IA."
-            if [ -s agent-reports/ia-relatorio.md ]; then
-              echo "- Auditoria automática local concluída; os seis papéis são coordenados pelo ChatGPT nesta conversa."
-            else
-              echo "- Nenhuma IA externa/API é chamada por este workflow."
-            fi
+            echo "- Nenhuma IA externa/API é chamada por este workflow."
+            echo "- Os seis papéis especializados são coordenados pelo ChatGPT nesta conversa."
             echo "- Aprovação humana continua necessária para integrar modelos, remover arquivos ou publicar mudanças."
           } >> agent-reports/relatorio.md
           cat agent-reports/relatorio.md >> "$GITHUB_STEP_SUMMARY"
