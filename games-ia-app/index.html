@@ -29,7 +29,7 @@ footer{text-align:center;color:#71849e;font-size:11px;padding:6px}
 </head>
 <body>
 <div class="app">
-<header><div class="logo">G</div><div><h1>Games I.A</h1><div class="muted">Central de desenvolvimento de jogos</div></div><span class="status">Demonstração</span></header>
+<header><div class="logo">G</div><div><h1>Games I.A</h1><div class="muted">Central de desenvolvimento de jogos</div></div><span class="status">Motor local 1.0</span></header>
 <section class="panel"><h2>Olá! Vamos desenvolver?</h2><p class="intro">A Games I.A reúne seis agentes especializados para ajudar a planejar, avaliar e acompanhar projetos de jogos. O primeiro projeto conectado será o Santa RP.</p></section>
 <section class="panel"><p class="section-title">Seus agentes</p><div class="grid">
 <div class="agent"><b>🏙️ City Builder</b><span>Planejamento de cidades, ruas e locais.</span></div>
@@ -46,15 +46,17 @@ footer{text-align:center;color:#71849e;font-size:11px;padding:6px}
 <button class="action" data-prompt="Crie uma lista de testes de qualidade para o Santa RP."><b>🔍 Revisar projeto</b><span>Preparar verificações.</span></button>
 <button class="action" data-prompt="Gere um modelo de relatório de progresso do Santa RP."><b>📊 Gerar relatório</b><span>Organizar progresso.</span></button>
 </div></section>
-<section class="panel"><p class="section-title">Conversa</p><div class="chat" id="chat" aria-live="polite"><div class="msg">A interface do aplicativo está pronta para demonstração. A inteligência artificial ainda não está conectada; por enquanto, nenhuma tarefa é executada automaticamente.</div></div>
+<section class="panel"><p class="section-title">Conversa</p><div class="chat" id="chat" aria-live="polite"><div class="msg">Motor local especializado ativo. Escreva uma tarefa: ele identifica o agente adequado e apresenta um roteiro técnico. Funciona offline, sem API ou cobrança.</div></div>
 <form id="form"><input id="message" placeholder="Escreva sua tarefa..." autocomplete="off" aria-label="Escreva sua tarefa"><button type="submit">Enviar</button></form></section>
 <footer>Games I.A · Versão inicial · Não coloque senhas ou chaves nesta conversa.</footer>
 </div>
-<script>
+<script type="module">
+import { routeTask, agents } from './agent-engine.js';
 const chat=document.querySelector('#chat'),input=document.querySelector('#message');
 function add(text,kind=''){const el=document.createElement('div');el.className='msg '+kind;el.textContent=text;chat.append(el);chat.scrollTop=chat.scrollHeight}
+document.querySelectorAll('.agent').forEach((card,index)=>{card.setAttribute('role','button');card.setAttribute('tabindex','0');card.style.cursor='pointer';card.addEventListener('click',()=>{input.value='Quero ajuda do agente '+agents[index].name+' para meu jogo.';input.focus()})});
 document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;input.focus()}));
-document.querySelector('#form').addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;add(value,'user');input.value='';add('Recebi sua tarefa. Esta versão ainda está em modo de demonstração: o motor de IA e as ferramentas de execução serão conectados numa etapa posterior, com segurança.')});
+document.querySelector('#form').addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;add(value,'user');input.value='';add(routeTask(value))});
 </script>
 </body>
 </html>
