@@ -116,6 +116,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Fiscalizador — compilar o jogo
+        id: build
         run: npm run build
 
       - name: Registrar resultado da compilação
@@ -146,6 +147,16 @@ jobs:
             echo
           } >> agent-reports/relatorio.md
 
+
+      - name: Executar os seis agentes de IA
+        if: ${{ always() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.SANTA_RP_AI_SCHEDULE_ENABLED == 'true')) }}
+        env:
+          SANTA_RP_AI_API_URL: ${{ vars.SANTA_RP_AI_API_URL }}
+          SANTA_RP_AI_MODEL: ${{ vars.SANTA_RP_AI_MODEL }}
+          SANTA_RP_AI_API_KEY: ${{ secrets.SANTA_RP_AI_API_KEY }}
+          SANTA_RP_BUILD_STATUS: ${{ steps.build.outcome || 'não executado' }}
+        run: node scripts/agents/santa-agents.mjs
+
       - name: Agente 6 — Relatórios
         if: always()
         shell: bash
@@ -154,7 +165,11 @@ jobs:
             echo "## 6. Relatórios"
             echo "- Relatório consolidado gerado automaticamente."
             echo "- Estado: auditoria estática e compilação; sem edição automática de arquivos."
-            echo "- IA conectada: não configurada."
+            if [ -s agent-reports/ia-relatorio.md ]; then
+              echo "- Relatório dos seis agentes de IA gerado; consulte ia-relatorio.md no artefato."
+            else
+              echo "- IA externa não executada nesta rodada (sem configuração ou execução manual/agendada)."
+            fi
             echo "- Aprovação humana continua necessária para integrar modelos, remover arquivos ou publicar mudanças."
           } >> agent-reports/relatorio.md
           cat agent-reports/relatorio.md >> "$GITHUB_STEP_SUMMARY"
@@ -164,5 +179,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Santa-RP-relatorio-agentes
-          path: agent-reports/relatorio.md
+          path: agent-reports/*.md
           retention-days: 14
