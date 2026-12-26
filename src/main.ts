@@ -156,6 +156,8 @@ function createSpawnStation() {
   const floorMat = material("station-interior-floor", new Color3(0.48, 0.49, 0.46));
   const wood = material("station-wood-seats", new Color3(0.34, 0.22, 0.14));
   const gold = material("station-santa-gold", new Color3(0.78, 0.55, 0.20));
+  const lampMat = material("station-canopy-emissive-lamp", new Color3(0.78, 0.55, 0.20));
+  lampMat.emissiveColor = new Color3(0.38, 0.25, 0.08);
   const green = material("station-sign-green", new Color3(0.08, 0.28, 0.22));
   const plazaMat = material("station-plaza-paving", new Color3(0.48, 0.49, 0.45));
 
@@ -197,8 +199,7 @@ function createSpawnStation() {
     box("station-column-base", 0.58, 0.22, 0.58, -8.55, 0.22, z, charcoal);
   }
   for (const z of [-13.8, -10.2, -6.6, -3.0, 0.6]) {
-    const lamp = box("station-canopy-light", 0.48, 0.08, 0.34, -10.2, 4.22, z, gold);
-    lamp.material.emissiveColor = new Color3(0.38, 0.25, 0.08);
+    box("station-canopy-light", 0.48, 0.08, 0.34, -10.2, 4.22, z, lampMat);
   }
 
   // Painel principal e letreiro legível.
