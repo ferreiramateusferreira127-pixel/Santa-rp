@@ -195,6 +195,10 @@ function createSpawnStation() {
   lampMat.emissiveColor = new Color3(0.38, 0.25, 0.08);
   const green = material("station-sign-green", new Color3(0.08, 0.28, 0.22));
   const plazaMat = material("station-plaza-paving", new Color3(0.48, 0.49, 0.45));
+  const facadePanel = material("station-facade-panel", new Color3(0.72, 0.71, 0.66));
+  const bronze = material("station-bronze-details", new Color3(0.43, 0.32, 0.19));
+  const ceilingMat = material("station-ceiling", new Color3(0.30, 0.34, 0.33));
+  const pavingDark = material("station-paving-joints", new Color3(0.36, 0.38, 0.36));
 
   const box = (name: string, w: number, h: number, d: number, x: number, y: number, z: number, mat: StandardMaterial, collision = false) => {
     const m = MeshBuilder.CreateBox(name, { width: w, height: h, depth: d }, scene);
@@ -245,6 +249,40 @@ function createSpawnStation() {
   signMat.diffuseTexture = signTexture; signMat.emissiveColor = new Color3(0.48, 0.38, 0.19); signMat.disableLighting = true;
   const signFace = MeshBuilder.CreatePlane("station-main-sign-face", { width: 10.2, height: 0.9 }, scene);
   signFace.position.set(-11.82, 5.85, -7); signFace.rotation.y = Math.PI / 2; signFace.material = signMat;
+
+  // Segunda pele arquitetônica: molduras profundas, brises verticais e painéis de fachada.
+  // Os elementos ficam concentrados na estrutura existente para manter o desempenho no celular.
+  box("station-entry-portal-left", 0.48, 4.45, 0.42, -11.72, 2.35, -8.22, bronze);
+  box("station-entry-portal-right", 0.48, 4.45, 0.42, -11.72, 2.35, -5.78, bronze);
+  box("station-entry-portal-header", 0.5, 0.34, 2.9, -11.72, 4.48, -7, bronze);
+  for (const z of [-15.0, -12.0, -9.0, -5.0, -2.0, 1.0]) {
+    box("station-glass-mullion", 0.2, 3.82, 0.14, -12.0, 2.24, z, charcoal);
+  }
+  // Brises e frisos laterais quebram a aparência de paredes lisas.
+  for (const x of [-26.9, -24.2, -21.5, -18.8, -16.1, -13.4]) {
+    box("station-side-facade-fin", 0.12, 3.65, 0.22, x, 2.45, -15.28, bronze);
+    box("station-side-facade-fin", 0.12, 3.65, 0.22, x, 2.45, 1.28, bronze);
+  }
+  for (const y of [1.0, 2.15, 3.3, 4.35]) {
+    box("station-side-facade-joint", 15.1, 0.055, 0.08, -20, y, -15.29, facadePanel);
+    box("station-side-facade-joint", 15.1, 0.055, 0.08, -20, y, 1.29, facadePanel);
+  }
+  // Forro interno com vigas aparentes e iluminação linear.
+  box("station-interior-ceiling", 14.9, 0.12, 16.8, -20, 4.92, -7, ceilingMat);
+  for (const z of [-14.0, -10.5, -7.0, -3.5, 0.0]) {
+    box("station-ceiling-beam", 14.7, 0.18, 0.16, -20, 4.78, z, metal);
+    box("station-linear-light", 11.8, 0.045, 0.12, -20, 4.66, z, lampMat);
+  }
+  // Painel de acabamento na frente da cobertura e pingadeira metálica.
+  box("station-canopy-front-fascia", 0.42, 0.52, 18.65, -8.22, 4.48, -7, charcoal);
+  box("station-canopy-bronze-inlay", 0.045, 0.12, 18.45, -7.99, 4.36, -7, bronze);
+  // Paginação da praça: juntas discretas para dar escala e leitura ao piso.
+  for (let x = -12; x <= 8; x += 4) {
+    box("station-plaza-paving-joint", 0.035, 0.018, 24, x, 0.068, -7, pavingDark);
+  }
+  for (let z = -19; z <= 5; z += 4) {
+    box("station-plaza-paving-joint", 22, 0.018, 0.035, -2.4, 0.069, z, pavingDark);
+  }
 
   // Interior visível através dos vidros: bilheteria, catracas, bancos e painel de horários.
   box("station-ticket-counter", 0.85, 1.08, 4.2, -24.4, 0.72, -7, stoneLight);
