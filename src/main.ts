@@ -128,18 +128,53 @@ for (let z = -40; z <= 40; z += 10) {
 }
 
 function makeBuilding(name: string, x: number, z: number, w: number, h: number, d: number, color: StandardMaterial) {
+  // Fachadas urbanas com escala arquitetônica, vãos repetidos, molduras, sacadas e acabamento.
+  const trim = material(name + "-facade-trim", new Color3(0.78, 0.74, 0.65));
+  const frame = material(name + "-window-frame", new Color3(0.19, 0.22, 0.22));
+  const balcony = material(name + "-balcony-metal", new Color3(0.25, 0.29, 0.28));
   const body = MeshBuilder.CreateBox(name, { width: w, height: h, depth: d }, scene);
   body.position.set(x, h / 2 + 0.18, z);
   body.material = color;
   body.checkCollisions = true;
-  const roof = MeshBuilder.CreateBox(name + "-roof", { width: w + 0.25, height: 0.3, depth: d + 0.25 }, scene);
-  roof.position.set(x, h + 0.33, z); roof.material = roofMat; roof.checkCollisions = true;
-  for (let floor = 0; floor < Math.max(1, Math.floor(h / 2.5)); floor++) {
-    for (let side = -1; side <= 1; side += 2) {
-      const window = MeshBuilder.CreateBox(name + "-window", { width: 0.85, height: 0.9, depth: 0.08 }, scene);
-      window.position.set(x + side * w * 0.24, 1.5 + floor * 2.5, z - d / 2 - 0.045);
-      window.material = darkMat;
+
+  const plinth = MeshBuilder.CreateBox(name + "-base-course", { width: w + 0.18, height: 0.42, depth: d + 0.18 }, scene);
+  plinth.position.set(x, 0.39, z); plinth.material = trim; plinth.checkCollisions = true;
+  const roof = MeshBuilder.CreateBox(name + "-roof-parapet", { width: w + 0.42, height: 0.38, depth: d + 0.42 }, scene);
+  roof.position.set(x, h + 0.38, z); roof.material = roofMat; roof.checkCollisions = true;
+  const cornice = MeshBuilder.CreateBox(name + "-roof-cornice", { width: w + 0.55, height: 0.16, depth: d + 0.55 }, scene);
+  cornice.position.set(x, h + 0.16, z); cornice.material = trim;
+
+  const floors = Math.max(1, Math.floor(h / 2.5));
+  const columns = Math.max(2, Math.floor(w / 2.7));
+  for (let floor = 0; floor < floors; floor++) {
+    const y = 1.55 + floor * 2.5;
+    for (let col = 0; col < columns; col++) {
+      const wx = x - w * 0.36 + col * (w * 0.72 / Math.max(1, columns - 1));
+      const window = MeshBuilder.CreateBox(name + "-glazed-window", { width: 1.02, height: 1.18, depth: 0.09 }, scene);
+      window.position.set(wx, y, z - d / 2 - 0.055); window.material = darkMat;
+      const top = MeshBuilder.CreateBox(name + "-window-header", { width: 1.16, height: 0.09, depth: 0.14 }, scene);
+      top.position.set(wx, y + 0.64, z - d / 2 - 0.07); top.material = frame;
+      const sill = MeshBuilder.CreateBox(name + "-window-sill", { width: 1.2, height: 0.12, depth: 0.2 }, scene);
+      sill.position.set(wx, y - 0.65, z - d / 2 - 0.08); sill.material = trim;
+      if (floor > 0 && col % 2 === 0) {
+        const balconyDeck = MeshBuilder.CreateBox(name + "-balcony-deck", { width: 1.45, height: 0.12, depth: 0.62 }, scene);
+        balconyDeck.position.set(wx, y - 0.72, z - d / 2 - 0.34); balconyDeck.material = trim;
+        const rail = MeshBuilder.CreateBox(name + "-balcony-rail", { width: 1.42, height: 0.48, depth: 0.07 }, scene);
+        rail.position.set(wx, y - 0.43, z - d / 2 - 0.62); rail.material = balcony;
+      }
     }
+  }
+  // Faixas horizontais e pilares de canto dão leitura de prédio construído, não de bloco liso.
+  for (const y of [0.72, 3.0, 5.5, h - 0.12]) {
+    if (y < h) {
+      const band = MeshBuilder.CreateBox(name + "-facade-band", { width: w + 0.12, height: 0.12, depth: d + 0.12 }, scene);
+      band.position.set(x, y, z); band.material = trim;
+    }
+  }
+  for (const side of [-1, 1]) {
+    const corner = MeshBuilder.CreateBox(name + "-corner-pilaster", { width: 0.18, height: h, depth: 0.2 }, scene);
+    corner.position.set(x + side * (w / 2 - 0.1), h / 2 + 0.18, z - d / 2 - 0.08);
+    corner.material = trim;
   }
 }
 
